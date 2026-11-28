@@ -10,6 +10,7 @@ import com.binaryunit.aodled.render.PULSE_DARK_MS
 import com.binaryunit.aodled.render.PULSE_PERIOD_MS
 import com.binaryunit.aodled.render.ROTATE_PERIOD_MS
 import com.binaryunit.aodled.render.FRAME_MS
+import com.binaryunit.aodled.render.PULSE_FRAME_MS
 import com.binaryunit.aodled.render.animFrame
 import com.binaryunit.aodled.render.animPhase
 import com.binaryunit.aodled.render.effectiveAnimation
@@ -70,12 +71,20 @@ class AnimationTest {
     @Test fun `frames run during a burst and wait out the pause`() {
         val p = Pulse(periodMs = 1000, blinks = 2, pauseMs = 10_000)
         val burst = 1000 + (1000 - 1000 * PULSE_DARK_MS / PULSE_PERIOD_MS) / 2
-        assertEquals(FRAME_MS, pulseFrameDelay(0, p))
-        assertEquals(FRAME_MS, pulseFrameDelay(burst - 1, p))
+        assertEquals(PULSE_FRAME_MS, pulseFrameDelay(0, p))
+        assertEquals(PULSE_FRAME_MS, pulseFrameDelay(burst - 1, p))
         assertEquals(10_000L, pulseFrameDelay(burst, p))
         assertEquals(4_000L, pulseFrameDelay(burst + 6_000, p))
-        assertEquals(FRAME_MS, pulseFrameDelay(burst + 10_000, p))
-        assertEquals(FRAME_MS, pulseFrameDelay(123_456, Pulse()))              // no pause: always frames
+        assertEquals(PULSE_FRAME_MS, pulseFrameDelay(burst + 10_000, p))
+        assertEquals(PULSE_FRAME_MS, pulseFrameDelay(123_456, Pulse()))        // no pause, outside the dark hold
+    }
+
+    @Test fun `dark hold skips to the fade back in after one frame`() {
+        val p = Pulse(periodMs = 1000)
+        assertEquals(PULSE_FRAME_MS, pulseFrameDelay(424, p))
+        assertEquals(150L, pulseFrameDelay(425, p))
+        assertEquals(135L, pulseFrameDelay(440, p))
+        assertEquals(PULSE_FRAME_MS, pulseFrameDelay(575, p))
     }
 
     @Test fun `more than 3 flashes a second gets the warning`() {

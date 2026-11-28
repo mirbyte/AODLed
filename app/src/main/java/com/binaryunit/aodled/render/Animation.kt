@@ -9,6 +9,7 @@ import kotlin.math.cos
 
 const val ANIM_FPS = 30
 const val FRAME_MS = 1000L / ANIM_FPS
+const val PULSE_FRAME_MS = 1000L / 15 // a pulse fade lasts over a second, so half the rate is enough
 const val PULSE_PERIOD_MS = 4000L
 const val PULSE_DARK_MS = 600L
 const val ROTATE_PERIOD_MS = 2000L
@@ -55,12 +56,17 @@ fun pulseAlpha(tMs: Long, p: Pulse = Pulse()): Float {
     }
 }
 
-/** Wait before the next frame at [tMs] into the bursts: one frame while lit, the rest of the pause while dark. */
+/**
+ * Wait before the next frame at [tMs] into the bursts: a pulse frame while lit, the rest of the pause while dark.
+ * Within a blink's dark hold, one frame lands fully black and the next waits out the rest of the hold.
+ */
 fun pulseFrameDelay(tMs: Long, p: Pulse): Long {
-    if (p.pauseMs == 0L) return FRAME_MS
     val cycle = p.burstMs() + p.pauseMs
-    val t = tMs % cycle
-    return if (t < p.burstMs()) FRAME_MS else cycle - t
+    if (p.pauseMs > 0 && tMs % cycle >= p.burstMs()) return cycle - tMs % cycle
+    val t = (if (p.pauseMs > 0) tMs % cycle else tMs) % p.periodMs
+    val fade = p.fadeMs()
+    val darkEnd = fade + p.darkMs()
+    return if (t in fade until darkEnd) darkEnd - t else PULSE_FRAME_MS
 }
 
 /**
