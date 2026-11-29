@@ -27,15 +27,17 @@
 
 ## Features
 
-- **Four styles:** a ring around the camera, a dot, an edge glow, or the cutout's own outline, with adjustable line thickness.
-- **Still or animated:** a pulse, a swirl, a line tracing the cutout, a comet along the edges, or a still light to save battery.
+- **Six styles:** ring, dot, ripples, radar, a glow along the screen edges, the camera cutout's own outline.
+  Adjustable size, position and thickness.
+- **Still or animated:** off (a still light, kindest to the battery), a pulse, a swirl around the ring, a line tracing
+  the cutout, a comet along the edges.
 - **Pulse your way:** blink length, blinks per burst, and a pause between bursts.
 - **App colours:** taken from each notification or app icon, or one colour of your choice.
 - **Only what matters:** silent and ongoing notifications stay dark. Allow or Ignore lists pick which apps light it,
   including Private Space apps. Respect Do Not Disturb or ignore it.
 - **Turns itself off:** when you dismiss the notification, or as soon as you unlock.
 - **Drag to place:** a full-screen editor that uses the same drawing code as the always-on display.
-- **Burn-in care:** while the light is on it shifts every 3 minutes, and again each time the screen turns off. Rings and cutouts grow or shrink slightly, dots move a few pixels, and edges move inward.
+- **Burn-in care:** while the light is on it shifts every 3 minutes, and again each time the screen turns off. Rings, ripples, radar and cutouts grow or shrink slightly, dots move a few pixels, and edges move inward.
 - **Private:** no internet permission, no tracking, and notification text is never read.
 
 ## Why

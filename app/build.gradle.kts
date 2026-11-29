@@ -4,7 +4,7 @@ plugins {
     id("com.android.application")
 }
 
-val appVersion = "0.2"
+val appVersion = "0.3"
 // build-apk.bat passes these for side-by-side builds
 val defaultAppId = "com.binaryunit.aodled"
 val appId = findProperty("appId") as String? ?: defaultAppId
@@ -38,7 +38,7 @@ android {
         resValue("string", "app_name", appLabel)
         minSdk = 31
         targetSdk = 35
-        versionCode = 2
+        versionCode = 3
         versionName = appVersion
     }
 
