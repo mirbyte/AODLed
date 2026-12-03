@@ -51,12 +51,17 @@ private class FakeScheduler : Scheduler {
 
 private class FakeHost : OverlayController.Host {
     val events = mutableListOf<String>()
+    val brightnesses = mutableListOf<Float>()
     var light = Light.STILL
     var frameDelay = 33L
 
     override fun coverUp() { events += "up" }
     override fun coverDown() { events += "down" }
-    override fun draw(offset: Offset): Light { events += "draw ${offset.dx}"; return light }
+    override fun draw(offset: Offset, brightness: Float): Light {
+        events += "draw ${offset.dx}"
+        brightnesses += brightness
+        return light
+    }
     override fun frame(): Long { events += "frame"; return frameDelay }
 }
 
@@ -202,6 +207,26 @@ class OverlayControllerTest {
     @Test fun `no tick shift while nothing is lit`() {
         host.light = Light.OFF; c.screen(false); clock.sleep(600_000); c.tick()
         assertEquals(listOf("draw 1"), draws())
+    }
+
+    @Test fun `ticks redraw only for a brightness change or burn-in shift`() {
+        c.screen(false)
+        clock.sleep(180_000); c.tick()
+        clock.sleep(119_999); c.tick()
+        assertEquals(listOf(1f, 1f), host.brightnesses)
+        clock.sleep(1); c.tick(); c.tick()
+        assertEquals(listOf(1f, 1f, 0.4f), host.brightnesses)
+        clock.sleep(3_300_000); c.tick(); c.tick()
+        assertEquals(listOf(1f, 1f, 0.4f, 0.3f), host.brightnesses)
+        assertEquals(listOf("draw 1", "draw 2", "draw 2", "draw 3"), draws())
+    }
+
+    @Test fun `a late light uses cover age and a new cover resets brightness`() {
+        host.light = Light.OFF; c.screen(false)
+        clock.sleep(3_600_000); c.tick()
+        host.light = Light.STILL; c.refresh()
+        c.screen(true); clock.advance(LINGER_MS); c.screen(false)
+        assertEquals(listOf(1f, 0.3f, 1f), host.brightnesses)
     }
 
     @Test fun `a tick with the cover down does nothing`() {

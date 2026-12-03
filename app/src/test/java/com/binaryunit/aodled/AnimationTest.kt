@@ -14,6 +14,7 @@ import com.binaryunit.aodled.render.FRAME_MS
 import com.binaryunit.aodled.render.PULSE_FRAME_MS
 import com.binaryunit.aodled.render.animFrame
 import com.binaryunit.aodled.render.animPhase
+import com.binaryunit.aodled.render.dimFactor
 import com.binaryunit.aodled.render.effectiveAnimation
 import com.binaryunit.aodled.render.framesPer
 import com.binaryunit.aodled.render.glowAlpha
@@ -179,6 +180,14 @@ class AnimationTest {
         assertEquals(4f, glowRadius(1f), 0.001f)
         assertEquals(6f, glowRadius(2f), 0.001f)
         assertEquals(24f, glowRadius(20f), 0.001f)
+    }
+
+    @Test fun `timeout dims to 40% at 5 minutes and to a 30% floor at 60`() {
+        assertEquals(1f, dimFactor(299_999), 0f)
+        assertEquals(0.4f, dimFactor(300_000), 0.001f)
+        assertEquals(0.4f, dimFactor(3_599_999), 0.001f)
+        assertEquals(0.3f, dimFactor(3_600_000), 0.001f)
+        assertEquals(0.3f, dimFactor(Long.MAX_VALUE), 0.001f)
     }
 
     @Test fun `aod glow is tighter and full strength`() {

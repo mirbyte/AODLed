@@ -2,6 +2,7 @@ package com.binaryunit.aodled
 
 import com.binaryunit.aodled.colour.Palette
 import com.binaryunit.aodled.colour.appColour
+import com.binaryunit.aodled.colour.dimmed
 import com.binaryunit.aodled.colour.displayColour
 import com.binaryunit.aodled.colour.dominantColour
 import com.binaryunit.aodled.colour.ensureVisible
@@ -60,6 +61,11 @@ class ColoursTest {
 
     @Test fun `app mode keeps app colour`() =
         assertEquals(0xFFFF0000.toInt(), displayColour(0xFFFF0000.toInt(), LightConfig()))
+
+    @Test fun `dimming scales alpha and keeps the colour`() {
+        assertEquals(0x4DFF0000, dimmed(0xFFFF0000.toInt(), 0.3f))
+        assertEquals(0xFFFF0000.toInt(), dimmed(0xFFFF0000.toInt(), 1f))
+    }
 
     @Test fun `palette has nine colours and no black`() {
         assertEquals(9, Palette.ALL.size)

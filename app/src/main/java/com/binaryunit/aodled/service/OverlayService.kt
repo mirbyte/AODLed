@@ -17,6 +17,7 @@ import android.view.Display
 import android.view.Gravity
 import android.view.WindowManager
 import android.view.accessibility.AccessibilityEvent
+import com.binaryunit.aodled.colour.dimmed
 import com.binaryunit.aodled.colour.displayColour
 import com.binaryunit.aodled.config.Animation
 import com.binaryunit.aodled.config.BurnIn
@@ -119,7 +120,7 @@ class OverlayService : AccessibilityService() {
             view = null
         }
 
-        override fun draw(offset: Offset): Light = this@OverlayService.draw(offset)
+        override fun draw(offset: Offset, brightness: Float): Light = this@OverlayService.draw(offset, brightness)
 
         override fun frame(): Long {
             wake.poke(100)
@@ -222,14 +223,14 @@ class OverlayService : AccessibilityService() {
     }
 
     /** Recomputes what to draw at [offset] and hands it to the view. */
-    private fun draw(offset: Offset): Light {
+    private fun draw(offset: Offset, brightness: Float): Light {
         val v = view ?: return Light.OFF
         // Display fully off (no AOD): stop the frame and shift loops; the display listener redraws on DOZE / ON
         if (lastDisplayState == Display.STATE_OFF) {
             wake.releaseCpu() // a pulse pause may be holding it
             return Light.OFF
         }
-        val colour = AppState.tracker.current(cfg.lightOff)?.let { displayColour(it.colour, cfg) }
+        val colour = AppState.tracker.current(cfg.lightOff)?.let { dimmed(displayColour(it.colour, cfg), brightness) }
         val alert = AppState.tracker.latestAlert(cfg.lightOff)
         if (alert != lastAlert) {
             lastAlert = alert

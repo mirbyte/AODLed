@@ -3,6 +3,7 @@ package com.binaryunit.aodled.service
 import com.binaryunit.aodled.config.BurnIn
 import com.binaryunit.aodled.config.Offset
 import com.binaryunit.aodled.render.CHARGE_MS
+import com.binaryunit.aodled.render.dimFactor
 
 const val LINGER_MS = 100L
 
@@ -28,12 +29,14 @@ class OverlayController(
     interface Host {
         fun coverUp()
         fun coverDown()
-        fun draw(offset: Offset): Light
+        fun draw(offset: Offset, brightness: Float): Light
         /** Draws the next animation frame; returns how long to wait before the one after. */
         fun frame(): Long
     }
 
     private var covered = false
+    private var coverStart = 0L
+    private var drawnBrightness = 1f
     private var offset = Offset(0, 0)
     private var shiftArmed = false
     private var armedAt = 0L
@@ -64,6 +67,7 @@ class OverlayController(
             if (!covered) {
                 host.coverUp()
                 covered = true
+                coverStart = now()
                 offset = if (exactNext) Offset(0, 0) else nextOffset()
             }
             refresh()
@@ -73,7 +77,8 @@ class OverlayController(
     /** Redraws and (re)schedules the loops. No-op while the cover is down. */
     fun refresh() {
         if (!covered) return
-        val light = host.draw(offset)
+        drawnBrightness = dimFactor(now() - coverStart)
+        val light = host.draw(offset, drawnBrightness)
         scheduler.cancel(frame)
         if (light == Light.OFF) {
             stopLoops()
@@ -94,7 +99,10 @@ class OverlayController(
      * AOD's own clock updates still deliver the tick (Pixel, 2026-11-11), so shift here once its time has passed.
      */
     fun tick() {
-        if (shiftArmed && now() - armedAt >= BurnIn.INTERVAL_MS) shift()
+        if (!shiftArmed) return
+        val t = now()
+        if (t - armedAt >= BurnIn.INTERVAL_MS) shift()
+        else if (dimFactor(t - coverStart) != drawnBrightness) refresh()
     }
 
     /** A charger was plugged in: redraws now, and again when the burst ends so the host can clear it. */

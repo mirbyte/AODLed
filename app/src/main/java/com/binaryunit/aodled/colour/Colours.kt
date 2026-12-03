@@ -125,3 +125,6 @@ fun hexOf(argb: Int): String = "#%06X".format(argb and 0xFFFFFF)
 
 fun displayColour(appColour: Int, cfg: LightConfig): Int =
     if (cfg.colourMode == ColourMode.FIXED) cfg.fixedColour else appColour
+
+/** [argb] with alpha scaled by [share]: the renderer draws all of the light with alpha, so it all dims. */
+fun dimmed(argb: Int, share: Float): Int = ((alpha(argb) * share).roundToInt() shl 24) or (argb and 0xFFFFFF)
