@@ -94,9 +94,9 @@ fun glowRadius(thickness: Float, aod: Boolean = false): Float =
 
 fun glowAlpha(aod: Boolean): Float = if (aod) AOD_GLOW_ALPHA else GLOW_ALPHA
 
-/** Share of full brightness once the cover has been up [ageMs]: 40% from 5 min, then a 30% floor from 60 min. */
+/** Share of full brightness once the cover has been up [ageMs]: 30% from 1 min, then 10% from 15 min. */
 fun dimFactor(ageMs: Long): Float = when {
-    ageMs >= 60 * 60_000L -> 0.3f
-    ageMs >= 5 * 60_000L -> 0.4f
+    ageMs >= 15 * 60_000L -> 0.1f
+    ageMs >= 60_000L -> 0.3f
     else -> 1f
 }

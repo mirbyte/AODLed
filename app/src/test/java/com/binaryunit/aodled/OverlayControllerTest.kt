@@ -211,22 +211,22 @@ class OverlayControllerTest {
 
     @Test fun `ticks redraw only for a brightness change or burn-in shift`() {
         c.screen(false)
-        clock.sleep(180_000); c.tick()
-        clock.sleep(119_999); c.tick()
-        assertEquals(listOf(1f, 1f), host.brightnesses)
+        clock.sleep(59_999); c.tick()
+        assertEquals(listOf(1f), host.brightnesses)
         clock.sleep(1); c.tick(); c.tick()
-        assertEquals(listOf(1f, 1f, 0.4f), host.brightnesses)
-        clock.sleep(3_300_000); c.tick(); c.tick()
-        assertEquals(listOf(1f, 1f, 0.4f, 0.3f), host.brightnesses)
-        assertEquals(listOf("draw 1", "draw 2", "draw 2", "draw 3"), draws())
+        assertEquals(listOf(1f, 0.3f), host.brightnesses)
+        clock.sleep(120_000); c.tick()
+        clock.sleep(720_000); c.tick(); c.tick()
+        assertEquals(listOf(1f, 0.3f, 0.3f, 0.1f), host.brightnesses)
+        assertEquals(listOf("draw 1", "draw 1", "draw 2", "draw 3"), draws())
     }
 
     @Test fun `a late light uses cover age and a new cover resets brightness`() {
         host.light = Light.OFF; c.screen(false)
-        clock.sleep(3_600_000); c.tick()
+        clock.sleep(900_000); c.tick()
         host.light = Light.STILL; c.refresh()
         c.screen(true); clock.advance(LINGER_MS); c.screen(false)
-        assertEquals(listOf(1f, 0.3f, 1f), host.brightnesses)
+        assertEquals(listOf(1f, 0.1f, 1f), host.brightnesses)
     }
 
     @Test fun `a tick with the cover down does nothing`() {

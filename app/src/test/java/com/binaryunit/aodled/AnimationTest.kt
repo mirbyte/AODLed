@@ -182,12 +182,12 @@ class AnimationTest {
         assertEquals(24f, glowRadius(20f), 0.001f)
     }
 
-    @Test fun `timeout dims to 40% at 5 minutes and to a 30% floor at 60`() {
-        assertEquals(1f, dimFactor(299_999), 0f)
-        assertEquals(0.4f, dimFactor(300_000), 0.001f)
-        assertEquals(0.4f, dimFactor(3_599_999), 0.001f)
-        assertEquals(0.3f, dimFactor(3_600_000), 0.001f)
-        assertEquals(0.3f, dimFactor(Long.MAX_VALUE), 0.001f)
+    @Test fun `timeout dims to 30% at 1 minute and to a 10% floor at 15`() {
+        assertEquals(1f, dimFactor(59_999), 0f)
+        assertEquals(0.3f, dimFactor(60_000), 0.001f)
+        assertEquals(0.3f, dimFactor(899_999), 0.001f)
+        assertEquals(0.1f, dimFactor(900_000), 0.001f)
+        assertEquals(0.1f, dimFactor(Long.MAX_VALUE), 0.001f)
     }
 
     @Test fun `aod glow is tighter and full strength`() {
