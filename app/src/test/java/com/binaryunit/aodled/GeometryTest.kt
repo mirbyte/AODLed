@@ -92,6 +92,7 @@ class GeometryTest {
     }
 
     @Test fun `edge pinch clamps`() {
+        assertEquals(48f, pinchedEdge(24f, 2f))
         assertEquals(EDGE_MAX, pinchedEdge(20f, 5f))
         assertEquals(EDGE_MIN, pinchedEdge(2f, 0.1f))
     }
@@ -154,6 +155,7 @@ class GeometryTest {
 
     @Test fun `edge resize steps the thickness and clamps`() {
         assertEquals(3f, resizedEdge(2f, 1f))
+        assertEquals(64f, resizedEdge(63f, 1f))
         assertEquals(EDGE_MAX, resizedEdge(EDGE_MAX, 1f))
         assertEquals(EDGE_MIN, resizedEdge(EDGE_MIN, -1f))
     }
